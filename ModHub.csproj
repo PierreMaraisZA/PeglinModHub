@@ -1,0 +1,63 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>ModHub</AssemblyName>
+    <RootNamespace>ModHub</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Version>1.0.0</Version>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- Override on the command line if the game lives elsewhere: dotnet build -p:GamePath="D:\Games\Peglin" -->
+    <GamePath Condition="'$(GamePath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Peglin</GamePath>
+    <ManagedPath>$(GamePath)\Peglin_Data\Managed</ManagedPath>
+    <BepInExPath>$(GamePath)\BepInEx</BepInExPath>
+    <!-- The game's own copies of the zip and JSON libraries are used, so none are taken from the SDK. -->
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <!-- tests/ and patcher/ are projects of their own. -->
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <None Remove="tests/**;patcher/**;dist/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <ProjectReference Include="patcher/ModHub.Patcher.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="BepInEx" HintPath="$(BepInExPath)\core\BepInEx.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(BepInExPath)\core\0Harmony.dll" Private="false" />
+    <Reference Include="Mono.Cecil" HintPath="$(BepInExPath)\core\Mono.Cecil.dll" Private="false" />
+    <Reference Include="Newtonsoft.Json" HintPath="$(ManagedPath)\Newtonsoft.Json.dll" Private="false" />
+    <Reference Include="System.IO.Compression" HintPath="$(ManagedPath)\System.IO.Compression.dll" Private="false" />
+    <Reference Include="Assembly-CSharp" HintPath="$(ManagedPath)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="Assembly-CSharp-firstpass" HintPath="$(ManagedPath)\Assembly-CSharp-firstpass.dll" Private="false" />
+    <Reference Include="Rewired_Core" HintPath="$(ManagedPath)\Rewired_Core.dll" Private="false" />
+    <Reference Include="Unity.TextMeshPro" HintPath="$(ManagedPath)\Unity.TextMeshPro.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(ManagedPath)\UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(ManagedPath)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.ImageConversionModule" HintPath="$(ManagedPath)\UnityEngine.ImageConversionModule.dll" Private="false" />
+    <Reference Include="UnityEngine.TextCoreFontEngineModule" HintPath="$(ManagedPath)\UnityEngine.TextCoreFontEngineModule.dll" Private="false" />
+    <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(ManagedPath)\UnityEngine.TextRenderingModule.dll" Private="false" />
+    <Reference Include="UnityEngine.UI" HintPath="$(ManagedPath)\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="UnityEngine.UIModule" HintPath="$(ManagedPath)\UnityEngine.UIModule.dll" Private="false" />
+    <Reference Include="UnityEngine.UnityWebRequestModule" HintPath="$(ManagedPath)\UnityEngine.UnityWebRequestModule.dll" Private="false" />
+  </ItemGroup>
+
+  <!-- Copy the built plugin and patcher straight into the game's BepInEx folders. -->
+  <Target Name="DeployToGame" AfterTargets="Build" Condition="Exists('$(BepInExPath)\plugins')">
+    <!-- Once the mod has updated itself from Thunderstore it lives in that package's folder; a second copy would clash. -->
+    <PropertyGroup>
+      <DeployFolder>ModHub</DeployFolder>
+      <DeployFolder Condition="Exists('$(BepInExPath)\plugins\PierreMarais-ModHub')">PierreMarais-ModHub</DeployFolder>
+    </PropertyGroup>
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BepInExPath)\plugins\$(DeployFolder)" />
+    <Copy SourceFiles="patcher\bin\$(Configuration)\net472\ModHub.Patcher.dll" DestinationFolder="$(BepInExPath)\patchers\$(DeployFolder)" />
+  </Target>
+
+</Project>
