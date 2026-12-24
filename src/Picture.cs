@@ -1,8 +1,8 @@
 using System.Threading.Tasks;
-using ModHub.Core;
+using PeglinModHub.Core;
 using UnityEngine;
 
-namespace ModHub
+namespace PeglinModHub
 {
     /// <summary>A picture from a mod's page, still or moving.</summary>
     internal sealed class Picture

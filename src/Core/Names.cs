@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     /// <summary>How mods and their authors are written on the Mods screen.</summary>
     public static class Names

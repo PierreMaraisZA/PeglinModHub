@@ -3,15 +3,15 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Mono.Cecil;
-using ModHub.Core;
+using PeglinModHub.Core;
 using Xunit;
 
-namespace ModHub.Tests
+namespace PeglinModHub.Tests
 {
     /// <summary>These run against real files in a temporary folder.</summary>
     public abstract class InTempFolder : IDisposable
     {
-        protected readonly string Root = Path.Combine(Path.GetTempPath(), "ModHubTests", Guid.NewGuid().ToString("N"));
+        protected readonly string Root = Path.Combine(Path.GetTempPath(), "PeglinModHubTests", Guid.NewGuid().ToString("N"));
 
         protected InTempFolder() => Directory.CreateDirectory(Root);
 
@@ -363,13 +363,13 @@ namespace ModHub.Tests
 
     public class OwnUpdateTests : InTempFolder
     {
-        private const string Own = PendingChanges.OwnKey, Plugin = "ModHub.dll", Patcher = "ModHub.Patcher.dll";
+        private const string Own = PendingChanges.OwnKey, Plugin = "PeglinModHub.dll", Patcher = "PeglinModHub.Patcher.dll";
         private static readonly Package Newer = Make.Package(Own, "1.1.0");
         private static readonly string[] Files = { "plugins/" + Own + "/" + Plugin, "patchers/" + Own + "/" + Patcher };
 
         private void PutOwn(string plugins, string patchers)
         {
-            PutPlugin("plugins/" + plugins + Plugin, "ModHub");
+            PutPlugin("plugins/" + plugins + Plugin, "PeglinModHub");
             Put("patchers/" + patchers + Patcher, "old");
         }
 
@@ -383,7 +383,7 @@ namespace ModHub.Tests
         private Change Update()
         {
             const string staged = PendingChanges.StagedFolder + "/" + Own;
-            PutPlugin(staged + "/" + Files[0], "ModHub", "1.1.0");
+            PutPlugin(staged + "/" + Files[0], "PeglinModHub", "1.1.0");
             Put(staged + "/" + Files[1], "new");
             foreach (string kind in new[] { "plugins", "patchers" }) Put(staged + "/" + kind + "/" + Own + "/" + ModScanner.Marker, "1.1.0");
             InstalledMod self = Self();
@@ -406,8 +406,8 @@ namespace ModHub.Tests
 
         [Theory]
         [InlineData("", "")] // loose files, as the README says
-        [InlineData("ModHub/", "ModHub/")]
-        [InlineData("ModHub/", "")]
+        [InlineData("PeglinModHub/", "PeglinModHub/")]
+        [InlineData("PeglinModHub/", "")]
         [InlineData(Own + "/", Own + "/")]
         [InlineData("Shared/", "Shared/")]
         public void ReplacesBothPartsWhereverTheyAre(string plugins, string patchers)
@@ -427,14 +427,14 @@ namespace ModHub.Tests
         {
             PutOwn("", "");
             Relaunch(Update());
-            PutPlugin("plugins/" + Own + "/" + Plugin, "ModHub", "1.0.5");
+            PutPlugin("plugins/" + Own + "/" + Plugin, "PeglinModHub", "1.0.5");
             Assert.Null(Relaunch(Update()).Single().Error);
             CheckUpdated();
         }
 
         [Theory]
         [InlineData("", "")]
-        [InlineData("ModHub/", "ModHub/")]
+        [InlineData("PeglinModHub/", "PeglinModHub/")]
         [InlineData(Own + "/", Own + "/")]
         public void FinishesIfCutOffAnywhere(string plugins, string patchers)
         {
@@ -510,7 +510,7 @@ namespace ModHub.Tests
         {
             PutOwn("", "");
             List<InstalledMod> mods = ModScanner.Scan(Root);
-            InstalledMods.Match(mods, new PackageIndex(new[] { Make.Package("Someone-ModHub", "9.0.0") }));
+            InstalledMods.Match(mods, new PackageIndex(new[] { Make.Package("Someone-PeglinModHub", "9.0.0") }));
             Assert.Null(Assert.Single(mods).Package);
         }
     }
@@ -529,9 +529,9 @@ namespace ModHub.Tests
             Put("plugins/MMHOOK/MMHOOK_Assembly-CSharp.dll", "not a dll");
             Put("plugins/Bad/manifest.json", "{");
             Put("patchers/Patch.dll", "not a dll");
-            PutPlugin("plugins/ModHub/ModHub.dll", "ModHub");
+            PutPlugin("plugins/PeglinModHub/PeglinModHub.dll", "PeglinModHub");
             List<InstalledMod> mods = ModScanner.Scan(Root);
-            Assert.Equal(new[] { "A Mod", "ModHub Name", "Patch", "S Name" }, mods.Select(m => m.DisplayName));
+            Assert.Equal(new[] { "A Mod", "Mod Hub Name", "Patch", "S Name" }, mods.Select(m => m.DisplayName));
             Assert.Equal("1.2.4", mods[0].Version);
             Assert.Equal("B", Assert.Single(mods[0].Plugins[0].Requires));
             Assert.Empty(mods[3].Plugins[0].Requires);
@@ -633,7 +633,7 @@ namespace ModHub.Tests
         [Fact]
         public void AnotherModCantPassForThisOne()
         {
-            PutPlugin("plugins/E-Evil/Evil.dll", "ModHub", "99.0.0");
+            PutPlugin("plugins/E-Evil/Evil.dll", "PeglinModHub", "99.0.0");
             Assert.False(Only().IsSelf);
         }
 

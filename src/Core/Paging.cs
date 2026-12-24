@@ -1,6 +1,6 @@
 using System;
 
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     /// <summary>Reading text that's taller than the screen with a controller, a page at a time.</summary>
     public static class Paging

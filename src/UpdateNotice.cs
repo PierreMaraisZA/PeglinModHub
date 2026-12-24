@@ -1,9 +1,9 @@
-using ModHub.Core;
+using PeglinModHub.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace ModHub
+namespace PeglinModHub
 {
     /// <summary>Shows a flickering "Updates available" button beside the main menu's Mods entry while any mod has an update.</summary>
     internal sealed class UpdateNotice : MonoBehaviour
@@ -55,7 +55,7 @@ namespace ModHub
 
         private void Make()
         {
-            RectTransform rect = Ui.Rect("ModHub_Updates", transform);
+            RectTransform rect = Ui.Rect("PeglinModHub_Updates", transform);
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.pivot = new Vector2(0, 0.5f);
             rect.sizeDelta = new Vector2(400, 66);

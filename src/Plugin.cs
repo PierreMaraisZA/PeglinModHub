@@ -8,14 +8,14 @@ using HarmonyLib;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace ModHub
+namespace PeglinModHub
 {
     [BepInPlugin(Guid, Name, Version)]
     public class Plugin : BaseUnityPlugin
     {
-        // BepInEx names the config file after the GUID, so this gives BepInEx/config/ModHub.cfg.
-        public const string Guid = "ModHub";
-        public const string Name = "ModHub";
+        // BepInEx names the config file after the GUID, so this gives BepInEx/config/PeglinModHub.cfg.
+        public const string Guid = "PeglinModHub";
+        public const string Name = "PeglinModHub";
         public const string Version = "1.0.0";
 
         /// <summary>The Peglin version this mod was built and tested against (Unity's Application.version).</summary>

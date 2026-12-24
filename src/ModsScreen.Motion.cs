@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using ModHub.Core;
+using PeglinModHub.Core;
 using UnityEngine;
 
-namespace ModHub
+namespace PeglinModHub
 {
     /// <summary>Movement: lists sliding across, details sliding out from under their row, and pop-ups appearing.</summary>
     internal sealed partial class ModsScreen

@@ -1,6 +1,6 @@
 using System;
 
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     /// <summary>A dotted version such as 1.2.0. Missing parts count as 0, and anything after a '-' or '+' is ignored.</summary>
     public struct VersionNumber : IComparable<VersionNumber>, IEquatable<VersionNumber>

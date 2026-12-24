@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     /// <summary>Enabling, disabling or removing a whole section of the Installed list.</summary>
     public static class BulkChange

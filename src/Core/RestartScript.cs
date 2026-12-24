@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     /// <summary>What waits for Peglin to close and opens it again. Its details arrive as environment variables, so no path can be mistaken for a command.</summary>
     public static class RestartScript

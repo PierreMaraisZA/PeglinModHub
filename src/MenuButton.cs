@@ -4,12 +4,12 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace ModHub
+namespace PeglinModHub
 {
     /// <summary>The Mods entry in the main menu's column of buttons, made from the game's own Options entry.</summary>
     internal static class MenuButton
     {
-        private const string ButtonName = "ModHub_Mods";
+        private const string ButtonName = "PeglinModHub_Mods";
 
         internal static void Add()
         {
@@ -22,7 +22,7 @@ namespace ModHub
             Button source = options != null ? options : play.continueButton;
 
             // Copied under an inactive parent, so none of the copy's scripts wake up before it's been adjusted.
-            var holder = new GameObject("ModHub_Holder");
+            var holder = new GameObject("PeglinModHub_Holder");
             holder.SetActive(false);
             GameObject copy = Object.Instantiate(source.gameObject, holder.transform, false);
             copy.name = ButtonName;

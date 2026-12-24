@@ -5,11 +5,11 @@ using System.IO;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using ModHub.Core;
+using PeglinModHub.Core;
 using UnityEngine;
 using UnityEngine.Networking;
 
-namespace ModHub
+namespace PeglinModHub
 {
     /// <summary>Mods' descriptions, changelogs, pictures and icons: from the mod's own folder if they're there, or else Thunderstore.</summary>
     internal sealed class ModPages
@@ -38,7 +38,7 @@ namespace ModHub
         internal ModPages(string bepInExRoot)
         {
             _root = bepInExRoot;
-            _iconFolder = Path.Combine(BepInEx.Paths.CachePath, "ModHub");
+            _iconFolder = Path.Combine(BepInEx.Paths.CachePath, "PeglinModHub");
         }
 
         /// <summary>The mod's readme or changelog, loaded or not; run <see cref="Load"/> to fill it, on <see cref="ModHost"/> so closing the screen can't cut it short.</summary>
@@ -69,15 +69,17 @@ namespace ModHub
             }
             if (package != null)
             {
-                string url = $"https://thunderstore.io/api/experimental/package/{package.Owner}/{package.Name}/{Uri.EscapeDataString(package.Version)}/{(changelog ? "changelog" : "readme")}/";
+                bool own = package.FullName == Catalogue.OwnPackage;
+                string url = own ? OwnRelease.FileAddress(package.Version, changelog ? "CHANGELOG.md" : "README.md")
+                    : $"https://thunderstore.io/api/experimental/package/{package.Owner}/{package.Name}/{Uri.EscapeDataString(package.Version)}/{(changelog ? "changelog" : "readme")}/";
                 using (UnityWebRequest request = UnityWebRequest.Get(url))
                 {
                     request.timeout = 15;
                     yield return Send(request, MaxPageBytes);
                     if (request.result == UnityWebRequest.Result.Success)
                     {
-                        string json = request.downloadHandler.text;
-                        Task<List<Block>> parse = Task.Run(() => Markdown.Parse((string)JObject.Parse(json)["markdown"]));
+                        string text = request.downloadHandler.text;
+                        Task<List<Block>> parse = Task.Run(() => Markdown.Parse(own ? text : (string)JObject.Parse(text)["markdown"]));
                         while (!parse.IsCompleted) yield return null;
                         if (!parse.IsFaulted)
                         {
@@ -189,13 +191,14 @@ namespace ModHub
             string local = mod != null ? ModScanner.FindFile(_root, mod, "icon.png") : null;
             string cached = package != null ? Path.Combine(_iconFolder, key + ".png") : null;
             Texture2D icon = (local != null && mod.FilesAreCurrent ? ReadIcon(local) : null) ?? ReadIcon(cached);
-            if (icon == null && package != null && PackageIndex.IsThunderstoreUrl(package.IconUrl))
+            // The same places as pictures: Thunderstore, and GitHub for this mod's own.
+            if (icon == null && package != null && PictureFile.Address(package.IconUrl) != null)
             {
                 using (UnityWebRequest request = UnityWebRequest.Get(package.IconUrl))
                 {
                     request.timeout = 20;
                     yield return Send(request, MaxIconBytes);
-                    if (request.result == UnityWebRequest.Result.Success && PackageIndex.IsThunderstoreUrl(request.url))
+                    if (request.result == UnityWebRequest.Result.Success && PictureFile.Address(request.url) != null)
                     {
                         byte[] png = request.downloadHandler.data;
                         icon = Decode(png);

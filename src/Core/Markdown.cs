@@ -5,7 +5,7 @@ using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     public enum BlockKind
     {

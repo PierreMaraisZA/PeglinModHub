@@ -2,11 +2,11 @@
 using System.Collections;
 using System.IO;
 using System.Linq;
-using ModHub.Core;
+using PeglinModHub.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace ModHub
+namespace PeglinModHub
 {
     /// <summary>
     /// Takes the pictures for the mod's page. Only in builds made with -p:DefineConstants=SCREENSHOTS: opening the Mods screen
@@ -14,7 +14,7 @@ namespace ModHub
     /// </summary>
     internal static class Screenshots
     {
-        internal static readonly string Folder = Path.Combine(BepInEx.Paths.BepInExRootPath, "ModHub", "screenshots");
+        internal static readonly string Folder = Path.Combine(BepInEx.Paths.BepInExRootPath, "PeglinModHub", "screenshots");
 
         internal static IEnumerator Take(string name)
         {
@@ -77,7 +77,7 @@ namespace ModHub
             _modalChoice = 0;
             yield return Pause(0.5f);
             Press(TabId(false));
-            yield return Ask("Screenshots taken", "They're in BepInEx/ModHub/screenshots. Close Peglin now.", null, "OK");
+            yield return Ask("Screenshots taken", "They're in BepInEx/PeglinModHub/screenshots. Close Peglin now.", null, "OK");
         }
 
         private static object Pause(float seconds) => new WaitForSecondsRealtime(seconds);

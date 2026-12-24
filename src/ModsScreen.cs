@@ -3,14 +3,14 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using ModHub.Core;
+using PeglinModHub.Core;
 using Rewired;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace ModHub
+namespace PeglinModHub
 {
     /// <summary>
     /// The Mods screen: what's installed, what Thunderstore offers, and the changes waiting for a restart. This part
@@ -49,7 +49,7 @@ namespace ModHub
         internal static void Open(GameObject returnTo)
         {
             if (_current != null || EventSystem.current == null) return;
-            var go = new GameObject("ModHub_Screen");
+            var go = new GameObject("PeglinModHub_Screen");
             try
             {
                 var screen = go.AddComponent<ModsScreen>();
@@ -262,7 +262,7 @@ namespace ModHub
 
         private static void OpenPage(Package package)
         {
-            if (PackageIndex.IsThunderstoreUrl(package.PageUrl)) Application.OpenURL(package.PageUrl);
+            if (PackageIndex.IsThunderstoreUrl(package.PageUrl) || OwnRelease.IsOwnPage(package.PageUrl)) Application.OpenURL(package.PageUrl);
         }
 
         private IEnumerator Help()
@@ -344,7 +344,7 @@ namespace ModHub
             yield return ReadPages(title, "Checking whether they have uninstall steps...", mods, check);
             if (check.Cancelled) yield break;
 
-            var about = new List<string> { Names.List(mods.Select(m => m.DisplayName).ToList(), 12) + $".\n\nModHub itself {(delete ? "is kept" : "stays on")}." };
+            var about = new List<string> { Names.List(mods.Select(m => m.DisplayName).ToList(), 12) + $".\n\nPeglinModHub itself {(delete ? "is kept" : "stays on")}." };
             List<string> steps = mods.Where(m => _mods.Pages.Find(m.Package, m, false) is ModPages.Page p && p.Loaded && UninstallSteps.Find(p.Blocks) != null).Select(m => m.DisplayName).ToList();
             if (steps.Count > 0) about.Add($"These have their own uninstall steps, so read them on their pages first: {Names.List(steps)}.");
             int unread = mods.Count(m => !_mods.Pages.Find(m.Package, m, false).Loaded);

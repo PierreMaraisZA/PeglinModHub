@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     public enum SettingKind
     {

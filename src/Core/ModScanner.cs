@@ -6,15 +6,15 @@ using Mono.Cecil;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     /// <summary>Lists the mods on disk, switched on or off. Reads DLLs without loading them.</summary>
     public static class ModScanner
     {
         /// <summary>Left in each folder this mod installs, so it knows which ones it may remove.</summary>
-        public const string Marker = ".installed-by-ModHub";
+        public const string Marker = ".installed-by-PeglinModHub";
 
-        private const string SelfName = "ModHub";
+        private const string SelfName = "PeglinModHub";
 
         /// <summary>Whether a path is to one of this mod's own two DLLs.</summary>
         public static bool IsOwnFile(string path)

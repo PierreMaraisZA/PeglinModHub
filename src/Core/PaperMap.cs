@@ -1,4 +1,4 @@
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     /// <summary>
     /// Makes a small pixel picture bigger without stretching it: the ends stay as they are and the middle repeats, every

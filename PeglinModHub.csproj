@@ -2,8 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
-    <AssemblyName>ModHub</AssemblyName>
-    <RootNamespace>ModHub</RootNamespace>
+    <AssemblyName>PeglinModHub</AssemblyName>
+    <RootNamespace>PeglinModHub</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Version>1.0.0</Version>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
@@ -24,7 +24,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
-    <ProjectReference Include="patcher/ModHub.Patcher.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="patcher/PeglinModHub.Patcher.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>
@@ -49,15 +49,15 @@
     <Reference Include="UnityEngine.UnityWebRequestModule" HintPath="$(ManagedPath)\UnityEngine.UnityWebRequestModule.dll" Private="false" />
   </ItemGroup>
 
-  <!-- Copy the built plugin and patcher straight into the game's BepInEx folders. -->
-  <Target Name="DeployToGame" AfterTargets="Build" Condition="Exists('$(BepInExPath)\plugins')">
+  <!-- Copy the built plugin and patcher straight into the game's BepInEx folders. Skipped with -p:Deploy=false, for when Peglin is running. -->
+  <Target Name="DeployToGame" AfterTargets="Build" Condition="'$(Deploy)' != 'false' And Exists('$(BepInExPath)\plugins')">
     <!-- Once the mod has updated itself from Thunderstore it lives in that package's folder; a second copy would clash. -->
     <PropertyGroup>
-      <DeployFolder>ModHub</DeployFolder>
-      <DeployFolder Condition="Exists('$(BepInExPath)\plugins\PierreMarais-ModHub')">PierreMarais-ModHub</DeployFolder>
+      <DeployFolder>PeglinModHub</DeployFolder>
+      <DeployFolder Condition="Exists('$(BepInExPath)\plugins\PierreMarais-PeglinModHub')">PierreMarais-PeglinModHub</DeployFolder>
     </PropertyGroup>
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(BepInExPath)\plugins\$(DeployFolder)" />
-    <Copy SourceFiles="patcher\bin\$(Configuration)\net472\ModHub.Patcher.dll" DestinationFolder="$(BepInExPath)\patchers\$(DeployFolder)" />
+    <Copy SourceFiles="patcher\bin\$(Configuration)\net472\PeglinModHub.Patcher.dll" DestinationFolder="$(BepInExPath)\patchers\$(DeployFolder)" />
   </Target>
 
 </Project>

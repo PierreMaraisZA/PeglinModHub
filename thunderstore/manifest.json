@@ -1,7 +1,7 @@
 {
-  "name": "ModHub",
+  "name": "PeglinModHub",
   "version_number": "1.0.0",
-  "website_url": "https://github.com/PierreMaraisZA/ModHub",
+  "website_url": "https://github.com/PierreMaraisZA/PeglinModHub",
   "description": "A Mods screen on Peglin's main menu: browse, install, update, enable and disable mods without leaving the game.",
   "dependencies": [
     "BepInEx-BepInExPack_Peglin-5.4.2100"

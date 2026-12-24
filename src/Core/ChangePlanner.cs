@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     /// <summary>What installing a package involves, dependencies first.</summary>
     public sealed class InstallPlan

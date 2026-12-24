@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     public enum ChangeKind
     {
@@ -74,16 +74,16 @@ namespace ModHub.Core
     public static class PendingChanges
     {
         /// <summary>This mod's own package, and the key of its own update.</summary>
-        public const string OwnKey = "PierreMarais-ModHub";
+        public const string OwnKey = "PierreMarais-PeglinModHub";
 
-        public const string DataFolder = "ModHub";
+        public const string DataFolder = "PeglinModHub";
         public const string StagedFolder = DataFolder + "/staged";
         public const string TrashFolder = DataFolder + "/trash";
         public const string ReplacedFolder = DataFolder + "/replaced";
         public const string PendingFile = DataFolder + "/pending.txt";
         public const string ResultFile = DataFolder + "/result.txt";
 
-        private const string Header = "ModHub 1";
+        private const string Header = "PeglinModHub 1";
         private const string End = "end";
 
         // ---- text form ----

@@ -1,13 +1,13 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using ModHub.Core;
+using PeglinModHub.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace ModHub
+namespace PeglinModHub
 {
     /// <summary>The opened row's Settings page.</summary>
     internal sealed partial class ModsScreen

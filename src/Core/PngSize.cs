@@ -1,4 +1,4 @@
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     /// <summary>Reads a PNG's size from its header, before anything is spent on unpacking it.</summary>
     public static class PngSize

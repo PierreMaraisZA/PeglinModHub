@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using ModHub.Core;
+using PeglinModHub.Core;
 using Xunit;
 
-namespace ModHub.Tests
+namespace PeglinModHub.Tests
 {
     public class VersionTests
     {
@@ -816,6 +816,66 @@ namespace ModHub.Tests
         }
     }
 
+    public class OwnReleaseTests
+    {
+        private static string Json(string tag = "v1.2.0", string file = "PierreMarais-PeglinModHub-1.2.0.zip", string size = "123") =>
+            $"{{\"tag_name\":\"{tag}\",\"published_at\":\"2026-12-25T10:00:00Z\",\"assets\":[{{\"name\":\"notes.txt\",\"size\":5}},{{\"name\":\"{file}\",\"size\":{size},\"download_count\":7,\"browser_download_url\":\"https://evil.com/x.zip\"}}]}}";
+
+        [Fact]
+        public void ReadsTheLatestRelease()
+        {
+            Package p = OwnRelease.Parse(Json());
+            Assert.Equal(Catalogue.OwnPackage, p.FullName);
+            Assert.Equal("1.2.0", p.Version);
+            Assert.Equal(123, p.FileSize);
+            Assert.Equal(7, p.Downloads);
+            Assert.Equal(new DateTime(2026, 12, 25, 10, 0, 0, DateTimeKind.Utc), p.ReleasedOn("1.2.0"));
+            // Never wherever the answer says.
+            Assert.Equal("https://github.com/PierreMaraisZA/PeglinModHub/releases/download/v1.2.0/PierreMarais-PeglinModHub-1.2.0.zip", p.DownloadUrl);
+            Assert.Equal("https://raw.githubusercontent.com/PierreMaraisZA/PeglinModHub/v1.2.0/icon.png", p.IconUrl);
+            Assert.NotNull(PictureFile.Address(p.IconUrl));
+            Assert.True(OwnRelease.IsOwnPage(p.PageUrl));
+        }
+
+        [Fact]
+        public void NothingUsableIsNull()
+        {
+            Assert.All(new[]
+            {
+                null, "", "[]", "{}", "{", "<html>", "{\"tag_name\":5}", "{\"tag_name\":\"v1.2.0\"}", "{\"tag_name\":\"v1.2.0\",\"assets\":7}",
+                Json(tag: "1.2.0"), Json(tag: "v"), Json(tag: "v1.2.0-beta"), Json(tag: "v../../x"),
+                Json(file: "PierreMarais-PeglinModHub-1.1.0.zip"), Json(size: "0"), Json(size: "-1"), Json(size: "\"x\""), Json(size: "99999999999999999999")
+            }, json => Assert.Null(OwnRelease.Parse(json)));
+        }
+
+        [Fact]
+        public void IsOfferedAsAnUpdateButNotInBrowse()
+        {
+            var index = new PackageIndex(new Package[0]);
+            var self = new InstalledMod { Key = Catalogue.OwnPackage, IsSelf = true, ManifestVersion = "1.1.0" };
+            InstalledMods.Match(new[] { self }, index);
+            Assert.Null(self.Package);
+            Assert.False(self.Unlisted);
+
+            index.Add(OwnRelease.Parse(Json()));
+            InstalledMods.Match(new[] { self }, index);
+            Assert.True(VersionNumber.IsNewer(self.Package.Version, "1.1.0"));
+            var catalogue = new Catalogue(index, DateTime.MinValue, default);
+            Assert.True(catalogue.CanRun(self.Package));
+            Assert.Empty(catalogue.Browse("", SortOrder.Name));
+        }
+
+        [Theory]
+        [InlineData("https://release-assets.githubusercontent.com/a?b=c", true)]
+        [InlineData("https://objects.githubusercontent.com/a", true)]
+        [InlineData("https://github.com/PierreMaraisZA/PeglinModHub", false)]
+        [InlineData("https://evilgithubusercontent.com/a", false)]
+        [InlineData("https://x.githubusercontent.com.evil.com/a", false)]
+        [InlineData("http://objects.githubusercontent.com/a", false)]
+        [InlineData(null, false)]
+        public void KnowsGitHubsFileServers(string url, bool ok) => Assert.Equal(ok, OwnRelease.IsDownload(url));
+    }
+
     public class LinkTests
     {
         private const string Fonts = "https://thunderstore.io/c/peglin/p/PierreMarais/PeglinFonts/";
@@ -854,13 +914,17 @@ namespace ModHub.Tests
         [InlineData("https://ko-fi.com/x", true)]
         [InlineData("https://www.ko-fi.com/x", true)]
         [InlineData("http://ko-fi.com/x", false)]
+        [InlineData("https://github.com/PierreMaraisZA/PeglinModHub", true)]
+        [InlineData("https://github.com/PierreMaraisZAevil/PeglinModHub", false)]
+        [InlineData("https://github.com/someone/else", false)]
+        [InlineData("https://github.com.evil.com/PierreMaraisZA/PeglinModHub", false)]
         [InlineData("https://ko-fi.com.evil.com/x", false)]
         [InlineData("https://evil@ko-fi.com/x", false)]
         [InlineData("https://notko-fi.com/x", false)]
         [InlineData("file:///C:/Windows/notepad.exe", false)]
         [InlineData("#section", false)]
         [InlineData(null, false)]
-        public void OnlyThunderstoreAndKofi(string url, bool allowed) => Assert.Equal(allowed, PageLink.Address(url) != null);
+        public void OnlyThunderstoreKofiAndOwnGitHub(string url, bool allowed) => Assert.Equal(allowed, PageLink.Address(url) != null);
 
         [Theory]
         [InlineData(Fonts, "PierreMarais-PeglinFonts")]
@@ -871,6 +935,10 @@ namespace ModHub.Tests
         [InlineData("https://thunderstore.io/", null)]
         [InlineData("https://thunderstore.io/package/a%20b/c/", null)]
         [InlineData("https://ko-fi.com/package/A/B", null)]
+        [InlineData("https://github.com/PierreMaraisZA/PeglinFonts", "PierreMarais-PeglinFonts")]
+        [InlineData("https://github.com/PierreMaraisZA/PeglinFonts/releases/latest", "PierreMarais-PeglinFonts")]
+        [InlineData("https://github.com/PierreMaraisZA/", null)]
+        [InlineData("https://github.com/someone/PeglinFonts", null)]
         [InlineData(null, null)]
         public void KnowsAModsPage(string address, string expected) => Assert.Equal(expected, PageLink.Mod(address));
     }
@@ -1105,9 +1173,9 @@ namespace ModHub.Tests
         }
 
         [Theory]
-        [InlineData("ModHub.dll")]
-        [InlineData("patchers/x/modhub.patcher.dll")]
-        public void OnlyModHubBringsItsOwnFiles(string name)
+        [InlineData("PeglinModHub.dll")]
+        [InlineData("patchers/x/peglinmodhub.patcher.dll")]
+        public void OnlyPeglinModHubBringsItsOwnFiles(string name)
         {
             Assert.Throws<PackageException>(() => Map("Mod.dll", name));
             Assert.Single(ZipLayout.Map(PendingChanges.OwnKey, new[] { new ZipLayout.Entry(name, 1) }));
@@ -1255,7 +1323,7 @@ namespace ModHub.Tests
         [Fact]
         public void TheModsScreenCantRemoveItself()
         {
-            InstalledMod self = Make.Mod("ModHub");
+            InstalledMod self = Make.Mod("PeglinModHub");
             self.IsSelf = true;
             Assert.Throws<InvalidOperationException>(() => ChangePlanner.Uninstall(self, "s"));
         }

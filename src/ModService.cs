@@ -5,10 +5,10 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Threading.Tasks;
-using ModHub.Core;
+using PeglinModHub.Core;
 using UnityEngine.Networking;
 
-namespace ModHub
+namespace PeglinModHub
 {
     /// <summary>The mods on disk, Thunderstore's list, and the changes waiting for the next launch.</summary>
     internal sealed class ModService
@@ -82,7 +82,7 @@ namespace ModHub
             }
             else if (!FindPatcher() && !FinishOwnUpdate())
             {
-                ReadOnlyReason = "ModHub.Patcher.dll is missing from BepInEx/patchers, so changes can't be made. Reinstall ModHub.";
+                ReadOnlyReason = "PeglinModHub.Patcher.dll is missing from BepInEx/patchers, so changes can't be made. Reinstall PeglinModHub.";
             }
             try
             {
@@ -104,7 +104,7 @@ namespace ModHub
             }
             catch (Exception e) when (PendingChanges.IsFileProblem(e))
             {
-                Plugin.Log.LogError($"Couldn't finish updating ModHub: {e.Message}");
+                Plugin.Log.LogError($"Couldn't finish updating PeglinModHub: {e.Message}");
                 _ownUpdateUnfinished = true;
                 return false;
             }
@@ -115,7 +115,7 @@ namespace ModHub
         private bool FindPatcher()
         {
             string patchers = Path.Combine(_root, "patchers");
-            return Directory.Exists(patchers) && Directory.GetFiles(patchers, "ModHub.Patcher.dll", SearchOption.AllDirectories).Length > 0;
+            return Directory.Exists(patchers) && Directory.GetFiles(patchers, "PeglinModHub.Patcher.dll", SearchOption.AllDirectories).Length > 0;
         }
 
         private void ReadResults()
@@ -245,8 +245,11 @@ namespace ModHub
         {
             if (Index != null) yield break;
             ListError = null;
+            using (UnityWebRequest own = UnityWebRequest.Get(OwnRelease.Address))
             using (UnityWebRequest request = UnityWebRequest.Get(ListUrl))
             {
+                own.timeout = 10;
+                own.SendWebRequest();
                 request.timeout = 30;
                 request.SendWebRequest();
                 while (!request.isDone)
@@ -269,6 +272,11 @@ namespace ModHub
                     Plugin.Log.LogWarning($"Package list: {parse.Exception.GetBaseException()}");
                     yield break;
                 }
+                // Everything else works without it, so the list isn't held up for long or lost over it.
+                while (!own.isDone) yield return null;
+                Package self = own.result == UnityWebRequest.Result.Success ? OwnRelease.Parse(own.downloadHandler.text) : null;
+                if (self != null) parse.Result.Add(self);
+                else Plugin.Log.LogWarning($"PeglinModHub's own latest version couldn't be read from GitHub: {own.error ?? "unexpected answer"}");
                 Index = parse.Result;
                 Catalogue = new Catalogue(Index, _compatibleSince, VersionNumber.BepInExPack(typeof(BepInEx.Paths).Assembly.GetName().Version));
                 InstalledMods.Match(Installed, Index);
@@ -297,8 +305,9 @@ namespace ModHub
                 }
                 if (staging.Cancelled) yield break;
                 byte[] zip = request.result == UnityWebRequest.Result.Success ? request.downloadHandler.data : null;
-                // Thunderstore hands downloads on to its own file servers; anywhere else is wrong.
-                if (zip == null || zip.LongLength != package.FileSize || !PackageIndex.IsThunderstoreUrl(request.url))
+                // Thunderstore and GitHub hand downloads on to their own file servers; anywhere else is wrong.
+                bool expected = package.FullName == Catalogue.OwnPackage ? OwnRelease.IsDownload(request.url) : PackageIndex.IsThunderstoreUrl(request.url);
+                if (zip == null || zip.LongLength != package.FileSize || !expected)
                 {
                     staging.Error = $"{package.DisplayName} couldn't be downloaded. Try again later.";
                     Plugin.Log.LogWarning($"{package.FullName}: {request.error ?? "unexpected size or address"} ({zip?.LongLength ?? 0} of {package.FileSize} bytes from {request.url}).");

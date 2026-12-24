@@ -2,7 +2,7 @@ using System;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace ModHub
+namespace PeglinModHub
 {
     /// <summary>Text that keys and controllers stop at on the way down a page, scrolling through it first if it's long.</summary>
     internal sealed class TextStop : Selectable

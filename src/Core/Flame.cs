@@ -1,6 +1,6 @@
 using System;
 
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     /// <summary>A glow that swells and sinks slowly with a quicker flicker on top, like a flame.</summary>
     public static class Flame

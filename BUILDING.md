@@ -1,9 +1,9 @@
-# Building ModHub
+# Building PeglinModHub
 
 ## Requirements
 
 - Windows with **Peglin** installed (the build references the game's own DLLs, which can't be shared in this repo).
-- **BepInEx 5** installed in the game folder ([BepInExPack_Peglin](https://thunderstore.io/c/peglin/p/BepInEx/BepInExPack_Peglin/)).
+- **BepInEx 5** installed in the game folder ([5.4.21](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.21)).
 - **.NET 8 SDK** (`winget install Microsoft.DotNet.SDK.8`).
 
 The project expects the game at the default Steam location,
@@ -13,16 +13,16 @@ to the build commands (or `-GamePath` to `pack.ps1`).
 ## Build
 
 ```
-dotnet build ModHub.csproj -c Release
+dotnet build PeglinModHub.csproj -c Release
 ```
 
-This builds the startup patcher too, and copies both DLLs into the game: the plugin to `BepInEx\plugins\ModHub\`
-and the patcher to `BepInEx\patchers\ModHub\`. Restart Peglin after building.
+This builds the startup patcher too, and copies both DLLs into the game: the plugin to `BepInEx\plugins\PeglinModHub\`
+and the patcher to `BepInEx\patchers\PeglinModHub\`. Restart Peglin after building.
 
 ## Tests
 
 ```
-dotnet test tests/ModHub.Tests.csproj
+dotnet test tests/PeglinModHub.Tests.csproj
 ```
 
 Everything that decides what to download, where files go and how changes are applied or undone lives in `src/Core` with no
@@ -34,12 +34,12 @@ Unity references, so it's tested without the game, using real files in a tempora
 powershell -ExecutionPolicy Bypass -File pack.ps1
 ```
 
-Checks the versions agree, runs the tests, builds Release and writes `dist\PierreMarais-ModHub-<version>.zip`.
+Checks the versions agree, runs the tests, builds Release and writes `dist\PierreMarais-PeglinModHub-<version>.zip`.
 
 ## How a change is made
 
 BepInEx can't unload or replace a mod while it's running. The Mods screen downloads into
-`BepInEx\ModHub\staged` and writes the file moves each change needs to `pending.txt`. At the next launch the
+`BepInEx\PeglinModHub\staged` and writes the file moves each change needs to `pending.txt`. At the next launch the
 patcher makes those moves before BepInEx loads any mod, recording each one so an interrupted launch carries on where it
 stopped. A move that Windows briefly blocks is retried; if it still fails, that mod's earlier moves are undone. The outcome goes to `result.txt` for the Mods screen.
 
@@ -54,11 +54,12 @@ repo or the package. If a sprite can't be found, that piece is a plain colour an
 |---|---|
 | `src/UpdateNotice.cs` | "Updates available" on the main menu. Build with `-p:DefineConstants=PREVIEW_NOTICE` to always show it, and again without before releasing |
 | `src/ScreenshotTour.cs` | Takes the pictures for the mod's page when built with `-p:DefineConstants=SCREENSHOTS`. Build again without before releasing |
-| `src/Core/PackageIndex.cs` | Reads Thunderstore's package list |
+| `src/Core/PackageIndex.cs` | Reads the online package list |
+| `src/Core/OwnRelease.cs` | Reads PeglinModHub's own latest version from its GitHub releases |
 | `src/Core/Catalogue.cs` | Which packages Browse shows, and in what order |
 | `src/Core/VersionNumber.cs` | Comparing versions |
 | `src/Core/ModScanner.cs` | Finds the mods on disk and reads their details without loading them |
-| `src/Core/InstalledMod.cs` | Matches installed mods to Thunderstore, and to the mods they need |
+| `src/Core/InstalledMod.cs` | Matches installed mods to the online list, and to the mods they need |
 | `src/Core/ChangePlanner.cs` | Dependencies to download, and the file moves for each kind of change |
 | `src/Core/ZipLayout.cs` | Where a package's files go, and which packages are refused |
 | `src/Core/GameCheck.cs` | Checks a mod's code against the installed game |

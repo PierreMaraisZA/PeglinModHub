@@ -1,6 +1,6 @@
 using System;
 
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     public enum PictureKind
     {

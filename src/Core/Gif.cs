@@ -1,6 +1,6 @@
 using System;
 
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     /// <summary>
     /// Plays a GIF one frame at a time, so a long one needs no more memory than a short one. The game can't read GIFs itself.

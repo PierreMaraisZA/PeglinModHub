@@ -1,6 +1,6 @@
 using System;
 
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     /// <summary>Something moving from one place to another over 0.3 seconds, slowing down as it arrives.</summary>
     public sealed class Motion

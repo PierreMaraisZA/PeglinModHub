@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     /// <summary>Raised with a message fit to show the player when a package can't be installed.</summary>
     public sealed class PackageException : Exception
@@ -62,7 +62,7 @@ namespace ModHub.Core
                 else target = "plugins/" + fullName + "/" + string.Join("/", parts.Skip(start));
 
                 bool dll = target.EndsWith(".dll", StringComparison.OrdinalIgnoreCase);
-                if (dll && fullName != PendingChanges.OwnKey && ModScanner.IsOwnFile(target)) throw new PackageException("The package has a file that belongs to ModHub.");
+                if (dll && fullName != PendingChanges.OwnKey && ModScanner.IsOwnFile(target)) throw new PackageException("The package has a file that belongs to PeglinModHub.");
                 if (targets.TryGetValue(target, out Entry other))
                 {
                     // Some packages have their readme or icon both at the top and in plugins. The one at the top is the package's own.

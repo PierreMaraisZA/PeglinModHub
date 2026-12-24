@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     /// <summary>Adds what the player wants to know to a changelog's version headings.</summary>
     public static class ChangelogTitles

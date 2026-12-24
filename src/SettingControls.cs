@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace ModHub
+namespace PeglinModHub
 {
     /// <summary>A text box that can be passed over with keys or a controller: it only takes typing once it's clicked, or Enter is pressed on it.</summary>
     internal sealed class SettingField : TMP_InputField

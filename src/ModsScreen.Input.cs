@@ -2,14 +2,14 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using ModHub.Core;
+using PeglinModHub.Core;
 using PeglinUI.ControllerSupport;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace ModHub
+namespace PeglinModHub
 {
     /// <summary>Pop-ups, and getting around with keys or a controller.</summary>
     internal sealed partial class ModsScreen

@@ -6,9 +6,9 @@ using System.Linq;
 using BepInEx;
 using BepInEx.Bootstrap;
 using BepInEx.Configuration;
-using ModHub.Core;
+using PeglinModHub.Core;
 
-namespace ModHub
+namespace PeglinModHub
 {
     /// <summary>One of a mod's BepInEx settings.</summary>
     internal sealed class ModSetting

@@ -5,7 +5,7 @@ using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     /// <summary>One package on Thunderstore, at its latest version.</summary>
     public sealed class Package
@@ -78,6 +78,9 @@ namespace ModHub.Core
         }
 
         public IReadOnlyCollection<Package> Packages => _byFullName.Values;
+
+        /// <summary>Adds a package, in place of one with the same name.</summary>
+        public void Add(Package package) => _byFullName[package.FullName] = package;
 
         public Package Find(string fullName) => fullName != null && _byFullName.TryGetValue(fullName, out Package p) ? p : null;
 

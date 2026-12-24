@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using Mono.Cecil;
 
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     /// <summary>
     /// Checks a mod against the installed game: every class, method and field of Peglin's that the mod's code uses must

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     /// <summary>A mod's DLL, by its path under BepInEx without the ".old" a disabled one carries.</summary>
     public sealed class ModFile
@@ -95,7 +95,7 @@ namespace ModHub.Core
             {
                 if (Package != null) return Package.DisplayName;
                 string name = ManifestName ?? Plugins.Select(p => p.Name).FirstOrDefault(n => !string.IsNullOrEmpty(n)) ?? BaseName(Key);
-                return Unlisted ? Names.WithoutPrefix(name) : name.Replace('_', ' ');
+                return Unlisted || IsSelf ? Names.WithoutPrefix(name) : name.Replace('_', ' ');
             }
         }
 
@@ -123,7 +123,8 @@ namespace ModHub.Core
             {
                 // One that came from Thunderstore is only ever updated from its own page, never from one with a similar name.
                 mod.Package = index.Find(mod.Key) ?? (mod.IsSelf || mod.InstalledHere ? new string[0] : Names(mod)).Select(n => Single(byName, n)).FirstOrDefault(p => p != null);
-                mod.Unlisted = mod.Package == null;
+                // This mod isn't on the list, but it isn't the player's own either.
+                mod.Unlisted = mod.Package == null && !mod.IsSelf;
             }
         }
 

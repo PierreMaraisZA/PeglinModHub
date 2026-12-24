@@ -3,13 +3,13 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using ModHub.Core;
+using PeglinModHub.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace ModHub
+namespace PeglinModHub
 {
     /// <summary>The list: sections, rows, the opened row, and the buttons around it.</summary>
     internal sealed partial class ModsScreen
@@ -208,7 +208,8 @@ namespace ModHub
             }
             if (note == null && _mods.CanUpdate(m)) note = $"{m.Package.Version} - {ChangelogTitles.Date(m.Package.Updated)}";
 
-            string about = m.Package != null ? m.Package.Description
+            string about = m.IsSelf ? OwnRelease.About
+                : m.Package != null ? m.Package.Description
                 : !m.Unlisted ? ""
                 : m.Files.All(f => f.Path.StartsWith("patchers/", StringComparison.Ordinal)) ? "A startup helper that other mods use." : "Not on Thunderstore, so it can't be updated from here.";
             AddRow(m.Key, m.Package, m, m.Version, about, buttons, state, note, pending.HasValue);

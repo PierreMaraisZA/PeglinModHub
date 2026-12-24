@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using ModHub.Core;
+using PeglinModHub.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace ModHub
+namespace PeglinModHub
 {
     /// <summary>
     /// Builds the Mods screen's pieces from the main menu's own art and font. The art is borrowed from the running game,

@@ -3,10 +3,10 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
-using ModHub.Core;
+using PeglinModHub.Core;
 using UnityEngine;
 
-namespace ModHub
+namespace PeglinModHub
 {
     /// <summary>
     /// Closes Peglin and opens it again. Something outside the game has to wait for it to be gone, so Windows' own

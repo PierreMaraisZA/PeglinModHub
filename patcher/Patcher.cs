@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using BepInEx;
 using BepInEx.Logging;
 using Mono.Cecil;
-using ModHub.Core;
+using PeglinModHub.Core;
 
-namespace ModHub.Patcher
+namespace PeglinModHub.Patcher
 {
     /// <summary>
     /// Runs before BepInEx loads any mod and carries out the changes made on the Mods screen. It's a BepInEx patcher
@@ -22,7 +22,7 @@ namespace ModHub.Patcher
 
         public static void Initialize()
         {
-            ManualLogSource log = Logger.CreateLogSource("ModHub");
+            ManualLogSource log = Logger.CreateLogSource("PeglinModHub");
             try
             {
                 foreach (ChangeResult r in PendingChanges.ApplySaved(Paths.BepInExRootPath))

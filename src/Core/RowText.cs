@@ -1,6 +1,6 @@
 using System;
 
-namespace ModHub.Core
+namespace PeglinModHub.Core
 {
     /// <summary>Spacing a row's name and description out over the height of its icon.</summary>
     public static class RowText

@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-    Builds the Release DLL and the Thunderstore package (dist\PierreMarais-ModHub-<version>.zip).
+    Builds the Release DLL and the Thunderstore package (dist\PierreMarais-PeglinModHub-<version>.zip).
 
 .DESCRIPTION
-    1. Checks the versions in src\Plugin.cs and ModHub.csproj match thunderstore\manifest.json, and that
+    1. Checks the versions in src\Plugin.cs and PeglinModHub.csproj match thunderstore\manifest.json, and that
        CHANGELOG.md has a section for that version.
     2. Runs the unit tests.
-    3. Builds Release (this also copies the DLL into the game's BepInEx\plugins folder).
+    3. Builds Release (this also copies the DLL into the game's BepInEx\plugins folder, unless -NoDeploy is given).
     4. Zips manifest.json, icon.png, README.md and CHANGELOG.md at the top level of the zip, with the plugin in a
        plugins folder and the startup patcher in a patchers folder, which is how mod managers know where each goes.
 
@@ -16,7 +16,10 @@
 #>
 param(
     # Peglin install folder, if it isn't the default Steam location.
-    [string]$GamePath
+    [string]$GamePath,
+
+    # Leaves the game folder alone, for when Peglin is running.
+    [switch]$NoDeploy
 )
 
 $ErrorActionPreference = 'Stop'
@@ -31,31 +34,32 @@ $pluginVersion = (Select-String -Path (Join-Path $root 'src\Plugin.cs') -Pattern
 if ($pluginVersion -ne $version) {
     throw "Version mismatch: src\Plugin.cs says $pluginVersion but thunderstore\manifest.json says $version."
 }
-$projectVersion = ([xml](Get-Content (Join-Path $root 'ModHub.csproj') -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+$projectVersion = ([xml](Get-Content (Join-Path $root 'PeglinModHub.csproj') -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
 if ($projectVersion -ne $version) {
-    throw "Version mismatch: ModHub.csproj says $projectVersion but thunderstore\manifest.json says $version."
+    throw "Version mismatch: PeglinModHub.csproj says $projectVersion but thunderstore\manifest.json says $version."
 }
 if (-not (Select-String -Path (Join-Path $root 'CHANGELOG.md') -Pattern "^## $([regex]::Escape($version))\s*$" -Quiet)) {
     throw "CHANGELOG.md has no '## $version' section."
 }
-$patcherVersion = ([xml](Get-Content (Join-Path $root 'patcher\ModHub.Patcher.csproj') -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+$patcherVersion = ([xml](Get-Content (Join-Path $root 'patcher\PeglinModHub.Patcher.csproj') -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
 if ($patcherVersion -ne $version) {
-    throw "Version mismatch: ModHub.Patcher.csproj says $patcherVersion but thunderstore\manifest.json says $version."
+    throw "Version mismatch: PeglinModHub.Patcher.csproj says $patcherVersion but thunderstore\manifest.json says $version."
 }
 if (-not (Test-Path (Join-Path $root 'icon.png'))) { throw 'icon.png is missing (256x256 PNG).' }
 Write-Host "Packing $($manifest.name) $version" -ForegroundColor Cyan
 
 # 2. Tests.
-dotnet test (Join-Path $root 'tests\ModHub.Tests.csproj') -nologo --verbosity quiet
+dotnet test (Join-Path $root 'tests\PeglinModHub.Tests.csproj') -nologo --verbosity quiet
 if ($LASTEXITCODE -ne 0) { throw 'Tests failed; not packing.' }
 
 # 3. Release build.
-$buildArgs = @((Join-Path $root 'ModHub.csproj'), '-c', 'Release', '-nologo', '--verbosity', 'quiet')
+$buildArgs = @((Join-Path $root 'PeglinModHub.csproj'), '-c', 'Release', '-nologo', '--verbosity', 'quiet')
 if ($GamePath) { $buildArgs += "-p:GamePath=$GamePath" }
+if ($NoDeploy) { $buildArgs += '-p:Deploy=false' }
 dotnet build @buildArgs
 if ($LASTEXITCODE -ne 0) { throw 'Release build failed.' }
-$dll = Join-Path $root 'bin\Release\net472\ModHub.dll'
-$patcher = Join-Path $root 'patcher\bin\Release\net472\ModHub.Patcher.dll'
+$dll = Join-Path $root 'bin\Release\net472\PeglinModHub.dll'
+$patcher = Join-Path $root 'patcher\bin\Release\net472\PeglinModHub.Patcher.dll'
 
 
 # 4. Stage and zip. manifest.json and the texts must sit at the top level of the zip.
