@@ -3,7 +3,7 @@
 ## Requirements
 
 - Windows with **Peglin** installed (the build references the game's own DLLs, which can't be shared in this repo).
-- **BepInEx 5** installed in the game folder ([5.4.21](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.21)).
+- **BepInEx 5** installed in the game folder ([5.4.23.6](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6)).
 - **.NET 8 SDK** (`winget install Microsoft.DotNet.SDK.8`).
 
 The project expects the game at the default Steam location,

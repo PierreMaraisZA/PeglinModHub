@@ -2,7 +2,7 @@
 
 ## Installation
 
-1. Download [BepInEx 5.4.21](https://github.com/BepInEx/BepInEx/releases/download/v5.4.21/BepInEx_x64_5.4.21.0.zip) and unzip it into your Peglin folder, so `winhttp.dll` is next to `Peglin.exe`. To find the folder, right-click Peglin in Steam and choose **Manage > Browse local files**. Skip this step if you already use Peglin mods.
+1. Download [BepInEx 5.4.23.6](https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.6/BepInEx_win_x64_5.4.23.6.zip) and unzip it into your Peglin folder, so `winhttp.dll` is next to `Peglin.exe`. To find the folder, right-click Peglin in Steam and choose **Manage > Browse local files**. Skip this step if you already use Peglin mods.
 2. Download the PeglinModHub zip from the [latest release](https://github.com/PierreMaraisZA/PeglinModHub/releases/latest).
 3. Open the zip and copy its `plugins` and `patchers` folders into `Peglin/BepInEx`.
 4. Start Peglin and choose **Mods** on the main menu.
@@ -63,7 +63,7 @@ In `BepInEx/config/PeglinModHub.cfg`:
 ## Compatibility
 
 - Built for **Peglin v2.0.20**. On other versions the mod writes a warning to the log.
-- Requires [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.21).
+- Requires [BepInEx 5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6).
 - If you start Peglin from a mod manager, the Mods screen lists your mods, but changes are made in your mod manager.
 
 ## Good to know
